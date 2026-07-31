@@ -41,7 +41,6 @@ const nav: { tab: Tab; label: string; icon: any }[] = [
 
 function CustomerPortal() {
   const navigate = useNavigate();
-  const { user, ready, isAuthenticated } = useAuth();
   const [tab, setTab] = useState<Tab>("dashboard");
   const [newOpen, setNewOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -49,12 +48,25 @@ function CustomerPortal() {
   const { bookings } = useBookings();
 
   useEffect(() => {
-    if (ready && !isAuthenticated) navigate({ to: "/auth", search: { redirect: "/customer" } });
-  }, [ready, isAuthenticated, navigate]);
 
-  if (!ready || !isAuthenticated) {
-    return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Checking your session…</div>;
-  }
+    const token = localStorage.getItem("accessToken");
+
+    if (!token) {
+        navigate({
+            to: "/auth",
+            search: {
+                redirect: "/customer",
+            },
+        });
+    }
+
+  }, [navigate]);
+
+  const token = localStorage.getItem("accessToken");
+
+if (!token) {
+    return null;
+}
 
   return (
     <div className="min-h-screen bg-primary-wash/40">
